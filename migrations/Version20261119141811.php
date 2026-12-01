@@ -16,7 +16,7 @@ final class Version20261119141811 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE goals ADD period INT NOT NULL DEFAULT 0');
+        $this->addSql('ALTER TABLE goals ADD period INT NOT NULL DEFAULT 1');
         $this->addSql('ALTER TABLE goals ALTER period DROP DEFAULT;');
         
         $this->addSql('
