@@ -12,7 +12,7 @@ final readonly class AtivityUpsertDto
         public string $name, 
         public int $categoryId, 
         public ActivityUnit $unit, 
-        public int $goal, 
+        public array $goals, 
         public bool $isDescriptionEnabled
     ) {}
 }

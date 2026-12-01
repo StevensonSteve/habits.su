@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Enum\GoalPeriod;
 use App\Repository\ActivityRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\RecordRepository;
@@ -23,19 +24,19 @@ final class DashboardService
         $activityCount = $this->recordRepository->getRecordSumFromToday($user->getId());
 
         foreach ($categories as $index => $category) {
-            $activities = $this->activityRepository->getActivityGoalsByCategoryId($category['id']);
+            $activityGoals = $this->activityRepository->getActivityGoalsByCategoryId($category['id'], GoalPeriod::DAY->value);
 
             $categories[$index]['goals'] = 0;
             $categories[$index]['goalsCompleted'] = 0;
 
-            foreach ($activities as $activity) {
-                if ($activity['goal'] > 0) {
+            foreach ($activityGoals as $activityGoal) {
+                if ($activityGoal['value'] > 0) {
                     $categories[$index]['goals']++;
                 }
-                if (isset($activityCount[$activity['id']])) {
+                if (isset($activityCount[$activityGoal['id']])) {
                     if (
-                        $activityCount[$activity['id']] >= $activity['goal']
-                        && $activity['goal'] > 0
+                        $activityCount[$activityGoal['id']] >= $activityGoal['value']
+                        && $activityGoal['value'] > 0
                     ) {
                         $categories[$index]['goalsCompleted']++;
                     }

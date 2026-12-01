@@ -25,36 +25,99 @@ final class ActivityService
 
     public function create(AtivityUpsertDto $ativityUpsert): void
     {
-        $sql = "INSERT INTO activities (name, category_id, unit, goal, description_enabled, created_at, updated_at)
-            VALUES (:name, :categoryId, :unit, :goal, :isDescriptionEnabled, :createdAt, :updatedAt)";
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
 
-        $this->entityManager->getConnection()->executeQuery($sql, [
-            'name' => $ativityUpsert->name,
-            'categoryId' => $ativityUpsert->categoryId,
-            'unit' => $ativityUpsert->unit->value,
-            'goal' => $ativityUpsert->goal,
-            'isDescriptionEnabled' => (int) $ativityUpsert->isDescriptionEnabled,
-            'createdAt' => new DateTimeImmutable()->format("Y-m-d H:i:s"),
-            'updatedAt' => new DateTimeImmutable()->format("Y-m-d H:i:s"),
-        ]);
+        try {
+            $now = (new DateTimeImmutable())->format('Y-m-d H:i:s');
+
+            $sql = 'INSERT INTO activities (name, category_id, unit, description_enabled, created_at, updated_at)
+                    VALUES (:name, :categoryId, :unit, :isDescriptionEnabled, :createdAt, :updatedAt)
+                    RETURNING id';
+
+            $activityId = (int) $connection->fetchOne($sql, [
+                'name' => $ativityUpsert->name,
+                'categoryId' => $ativityUpsert->categoryId,
+                'unit' => $ativityUpsert->unit->value,
+                'isDescriptionEnabled' => (int) $ativityUpsert->isDescriptionEnabled,
+                'createdAt' => $now,
+                'updatedAt' => $now,
+            ]);
+
+            $insertGoalSql = 'INSERT INTO goals ("value", period, activity_id, created_at, updated_at) 
+                            VALUES (:value, :period, :activityId, :createdAt, :updatedAt)';
+
+            foreach ($ativityUpsert->goals as $period => $value) {
+                if ($value === null || $value === '') {
+                    continue;
+                }
+
+                $connection->executeStatement($insertGoalSql, [
+                    'value' => $value,
+                    'period' => (int) $period,
+                    'activityId' => $activityId,
+                    'createdAt' => $now,
+                    'updatedAt' => $now,
+                ]);
+            }
+
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            throw $e;
+        }
     }
 
     public function update(int $id, AtivityUpsertDto $ativityUpsert): void
     {
-        $sql = "UPDATE activities 
-            SET name = :name, unit = :unit, goal = :goal, category_id = :categoryId, description_enabled = :isDescriptionEnabled, updated_at = :updatedAt
-            WHERE id = :id";
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
 
-        $this->entityManager->getConnection()->executeQuery($sql, [
-            'id' => $id,
-            'name' => $ativityUpsert->name,
-            'unit' => $ativityUpsert->unit->value,
-            'goal' => $ativityUpsert->goal,
-            'categoryId' => $ativityUpsert->categoryId,
-            'isDescriptionEnabled' => (int) $ativityUpsert->isDescriptionEnabled,
-            'updatedAt' => new DateTimeImmutable()->format("Y-m-d H:i:s"),
-        ]);
+        try {
+            $now = (new DateTimeImmutable())->format('Y-m-d H:i:s');
+
+            $connection->executeStatement(
+                'UPDATE activities 
+                SET name = :name, unit = :unit, category_id = :categoryId, description_enabled = :isDescriptionEnabled, updated_at = :updatedAt
+                WHERE id = :id',
+                [
+                    'id' => $id,
+                    'name' => $ativityUpsert->name,
+                    'unit' => $ativityUpsert->unit->value,
+                    'categoryId' => $ativityUpsert->categoryId,
+                    'isDescriptionEnabled' => (int) $ativityUpsert->isDescriptionEnabled,
+                    'updatedAt' => $now,
+                ]
+            );
+
+            $connection->executeStatement('DELETE FROM goals WHERE activity_id = :activityId', [
+                'activityId' => $id,
+            ]);
+
+            $insertGoalSql = 'INSERT INTO goals ("value", period, activity_id, created_at, updated_at) 
+                            VALUES (:value, :period, :activityId, :createdAt, :updatedAt)';
+
+            foreach ($ativityUpsert->goals as $period => $value) {
+                if ($value === null || $value === '') {
+                    continue;
+                }
+
+                $connection->executeStatement($insertGoalSql, [
+                    'value' => $value,
+                    'period' => (int) $period,
+                    'activityId' => $id,
+                    'createdAt' => $now,
+                    'updatedAt' => $now,
+                ]);
+            }
+
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            throw $e;
+        }
     }
+
 
     public function delete(int $id): void
     {

@@ -36,15 +36,23 @@ class ActivityRepository extends ServiceEntityRepository
         ])->fetchAssociative();
     }
 
-    public function getActivityGoalsByCategoryId(int $categoryId): array
+    public function getActivityByIdOrm(int $id): Activity
     {
-        $sql = 'SELECT a.id, a.goal
+        return $this->getEntityManager()->getRepository(Activity::class)->find($id); 
+    }
+
+    public function getActivityGoalsByCategoryId(int $categoryId, int $goalPeriod): array
+    {
+        $sql = 'SELECT a.id, g.value
             FROM activities AS a
-            INNER JOIN categories AS c ON a.category_id = c.id 
-            WHERE a.category_id = :categoryId';
+            INNER JOIN categories AS c ON a.category_id = c.id
+            INNER JOIN goals AS g ON g.activity_id = a.id
+            WHERE a.category_id = :categoryId
+            AND g.period = :goalPeriod'; 
 
         return $this->getEntityManager()->getConnection()->executeQuery($sql, [
             'categoryId' => $categoryId,
+            'goalPeriod' => $goalPeriod,
         ])->fetchAllAssociative();
     }
 

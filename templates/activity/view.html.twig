@@ -35,7 +35,7 @@
                         <input id="date-input" name="date" class="w-full rounded-xl border border-line bg-white px-3 py-2.5" type="date" value="{{ 'yesterday'|date('Y-m-d') }}" required>
                     </div>
                 </div>
-                {% if activity.description_enabled === true %}
+                {% if activity.isDescriptionEnabled === true %}
                     <label class="mb-1 mt-2 block text-xs text-muted">описание</label>
                     <textarea rows="3" placeholder="описание" name="description" class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"></textarea>
                 {% endif %}

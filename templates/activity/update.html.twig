@@ -17,10 +17,27 @@
                placeholder="Например: Бег, Плавание...">
       </div>
       <div>
-        <label for="goal" class="mb-1 block text-xs font-medium text-muted">цель на день</label>
-        <input type="number" name="goal" value="{{activity.goal}}" required
-              min="0"
-              class="w-full rounded-xl border border-line bg-page px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand transition-all">
+          {% for period in periods %}
+            <label for="goal_{{ period.value }}" class="mb-1 block text-xs font-medium text-muted">
+                цель на {{ period.label }}
+            </label>
+            <input
+                type="number"
+                id="goal_{{ period.value }}"
+                name="goal[{{ period.value }}]"
+                value="{{ activity.goals[period.value].value + 0 ?? 0 }}"
+                required
+                min="0"
+                class="w-full rounded-xl border border-line bg-page px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand transition-all"
+            >
+          {% endfor %}
+{# #####################################################
+        {% for goal in activity.goals %}
+          <label for="goal" class="mb-1 block text-xs font-medium text-muted">цель на {{goal.period.label}}</label>
+          <input type="number" name="goal[{{goal.period.value}}]" value="{{goal.value}}" required
+                min="0"
+                class="w-full rounded-xl border border-line bg-page px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand transition-all">
+        {% endfor %} #}
       </div>
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">единица</label>
@@ -39,7 +56,7 @@
             
           <option value="" disabled>Выберите категорию</option>
           {% for category in categories %}
-              {% set is_selected = (category.id == activity.category_id) %}
+              {% set is_selected = (category.id == activity.categoryId) %}
               <option value="{{ category.id }}" {{ is_selected ? 'selected' : '' }}>
                   {{ category.name }}
               </option>
@@ -53,7 +70,7 @@
           <input type="checkbox" 
                   name="description_enabled" 
                   value="1" 
-                  {% if activity.description_enabled %}checked{% endif %} 
+                  {% if activity.isDescriptionEnabled %}checked{% endif %} 
                   class="peer sr-only">
           <span class="h-7 w-12 rounded-full bg-slate-300 transition peer-checked:bg-brand"></span>
           <span class="absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>

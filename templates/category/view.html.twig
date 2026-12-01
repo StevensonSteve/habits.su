@@ -57,9 +57,9 @@
                     </p>
                   {% endif %}
                 </div>
-                {% if activity.goal > 0 %}
-                  <span class="{{activity.goal <= activity.count ? 'border-2 border-brand bg-brand/20 text-brand' :
-                  'ring-2 ring-line'}} mt-1.5 inline-flex items-center gap-2 rounded-xl px-3 text-sm text-brand font-semibold">{{activity.count + 0}}/{{activity.goal}}</span>
+                {% if activity.goals[1] > 0 %}
+                  <span class="{{activity.goals[1] <= activity.count ? 'border-2 border-brand bg-brand/20 text-brand' :
+                  'ring-2 ring-line'}} mt-1.5 inline-flex items-center gap-2 rounded-xl px-3 text-sm text-brand font-semibold">{{activity.count + 0}}/{{activity.goals[1] + 0}}</span>
                 {% endif %}
               </div>
               

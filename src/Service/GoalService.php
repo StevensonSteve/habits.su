@@ -26,15 +26,16 @@ final class GoalService
         ]);
     }
 
-    public function getGoal(int $activityId): array
+    public function getGoalsByCategoryId(int $categoryId): array
     {
         $sql = 'SELECT * 
                 FROM goals AS g
-                WHERE g.activity_id = :activityId
+                INNER JOIN activities AS a ON a.id = g.activity_id
+                WHERE a.category_id = :categoryId
                 ORDER BY g.created_at DESC';
 
         return $this->entityManager->getConnection()->executeQuery($sql, [
-            'activityId' => $activityId,
+            'categoryId' => $categoryId,
         ])->fetchAllAssociative();
     }
 }

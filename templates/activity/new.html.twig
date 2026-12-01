@@ -17,10 +17,20 @@
                placeholder="Например: Бег, Плавание...">
       </div>
       <div>
-        <label for="goal" class="mb-1 block text-xs font-medium text-muted">цель на день</label>
-        <input type="number" name="goal" value="0" required
-              min="0"
-              class="w-full rounded-xl border border-line bg-page px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand transition-all">
+        {% for period in periods %}
+            <label for="goal_{{ period.value }}" class="mb-1 block text-xs font-medium text-muted">
+                цель на {{ period.label }}
+            </label>
+            <input
+                type="number"
+                id="goal_{{ period.value }}"
+                name="goal[{{ period.value }}]"
+                value="{{ activity.goals[period.value].value ?? 0 }}"
+                required
+                min="0"
+                class="w-full rounded-xl border border-line bg-page px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand transition-all"
+            >
+          {% endfor %}
       </div>
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">единица</label>

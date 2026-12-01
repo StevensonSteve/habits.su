@@ -6,6 +6,8 @@ namespace App\Entity;
 
 use App\Repository\ActivityRepository;
 use DateTimeImmutable;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -33,21 +35,29 @@ class Activity
     #[ORM\Column(type: Types::INTEGER)]
     private int $unit;
 
-    #[ORM\Column(type: Types::INTEGER, options: [
-        'default' => 0,
-    ])]
-    private int $goal = 0;
-
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $updatedAt;
 
+    #[ORM\OneToMany(targetEntity: Goal::class, mappedBy: 'activity', indexBy: 'period')]
+    private Collection $goals;
+
+
     public function __construct()
     {
+        $this->goals = new ArrayCollection();
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = clone $this->createdAt;
+    }
+
+    /**
+     * @return Collection<int, Goal>
+     */
+    public function getGoals(): Collection
+    {
+        return $this->goals;
     }
 
     public function getId(): ?int
@@ -63,6 +73,26 @@ class Activity
     public function setName(string $name): void
     {
         $this->name = $name;
+    }
+
+    public function getCategoryId(): int
+    {
+        return $this->categoryId;
+    }
+
+    public function setCategoryId(int $categoryId): void
+    {
+        $this->categoryId = $categoryId;
+    }
+
+    public function getUnit(): int
+    {
+        return $this->unit;
+    }
+
+    public function setUnit(int $unit): void
+    {
+        $this->unit = $unit;
     }
 
     public function getIsDescriptionEnabled(): bool
@@ -84,6 +114,28 @@ class Activity
     {
         return $this->updatedAt;
     }
+
+    public function addGoal(Goal $goal): self
+    {
+        if (!$this->goals->contains($goal)) {
+            $this->goals->add($goal);
+            $goal->setActivity($this);
+        }
+
+        return $this;
+    }
+
+    public function removeGoal(Goal $goal): self
+    {
+        if ($this->goals->removeElement($goal)) {
+            if ($goal->getActivity() === $this) {
+                $goal->setActivity(null);
+            }
+        }
+
+        return $this;
+    }
+
 
     #[ORM\PreUpdate]
     public function onUpdate(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\GoalPeriod;
 use App\Repository\GoalRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
@@ -22,8 +23,8 @@ class Goal
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private string $value;
 
-    #[ORM\Column(name: 'activity_id', type: Types::INTEGER)]
-    private int $activityId;
+    #[ORM\Column(type: Types::INTEGER, enumType: GoalPeriod::class)]
+    private GoalPeriod $period;
 
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $createdAt;
@@ -31,10 +32,25 @@ class Goal
     #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $updatedAt;
 
+    #[ORM\ManyToOne(targetEntity: Activity::class, inversedBy: 'goals')]
+    private Activity $activity;
+
     public function __construct()
     {
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = clone $this->createdAt;
+    }
+
+    public function getActivity(): ?Activity
+    {
+        return $this->activity;
+    }
+
+    public function setActivity(?Activity $activity): self
+    {
+        $this->activity = $activity;
+
+        return $this;
     }
 
     public function getId(): ?int
@@ -50,6 +66,16 @@ class Goal
     public function setValue(string $value): void
     {
         $this->value = $value;
+    }
+
+    public function getPeriod(): GoalPeriod
+    {
+        return $this->period;
+    }
+
+    public function setPeriod(GoalPeriod $period): void
+    {
+        $this->period = $period;
     }
 
     public function getCreatedAt(): DateTimeImmutable

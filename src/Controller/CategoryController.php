@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Enum\GoalPeriod;
 use App\Repository\CategoryRepository;
-use App\Repository\RecordRepository;
 use App\Security\CategoryVoter;
 use App\Service\ActivityService;
 use App\Service\CategoryService;
@@ -23,7 +23,6 @@ final class CategoryController extends AbstractController
     public function __construct(
         private readonly CategoryService $categoryService,
         private readonly CategoryRepository $categoryRepository,
-        private readonly RecordRepository $recordRepository,
         private readonly ActivityService $activityService,
         private readonly GoalService $goalService,
     ) {}
@@ -72,30 +71,38 @@ final class CategoryController extends AbstractController
         $user = $this->getUser();
         $category = $this->categoryRepository->getCategoryById($id);
         $activities = $this->activityService->getActivitiesWithStats($category['id'], $user);
-        $activityCount = $this->recordRepository->getRecordSumFromToday($user->getId());
-        // $goal = $this->goalService->getGoal($activity['id']);
+        $goals = $this->goalService->getGoalsByCategoryId($id);
+
+        foreach ($activities as $index => $activity) {
+            if (!isset($activity['goals'])) {
+                $activities[$index]['goals'] = [];
+            }
+            foreach ($goals as $goalsIndex => $goal) {
+                if ($goal['activity_id'] == $activity['id']) {
+                    $activities[$index]['goals'][$goal['period']] = $goal['value'];
+                    unset($goals[$goalsIndex]);
+                }
+            }
+        }
 
         $category['goals'] = 0;
         $category['goalsCompleted'] = 0;
 
         foreach ($activities as $activity) {
-            if ($activity['goal'] > 0) {
+            if ($activity['goals'][GoalPeriod::DAY->value] > 0) {
                 $category['goals']++;
             }
-            if (isset($activityCount[$activity['id']])) {
-                if (
-                    $activityCount[$activity['id']] >= $activity['goal']
-                    && $activity['goal'] > 0
-                ) {
-                    $category['goalsCompleted']++;
-                }
+            if (
+                $activity['count'] >= $activity['goals'][GoalPeriod::DAY->value]
+                && $activity['goals'][GoalPeriod::DAY->value] > 0
+            ) {
+                $category['goalsCompleted']++;
             }
         }
 
         return $this->render('category/view.html.twig', [
             'category' => $category,
             'activities' => $activities,
-            // 'goal' => $goal,
         ]);
     }
 

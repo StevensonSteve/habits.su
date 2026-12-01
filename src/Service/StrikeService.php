@@ -19,6 +19,8 @@ final class StrikeService
     {
         $strikes = [];
 
+        return $strikes;
+
         $user = $this->security->getUser();
 
         $today = new DateTimeImmutable('yesterday');

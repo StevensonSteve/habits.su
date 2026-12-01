@@ -7,13 +7,13 @@ namespace App\Controller;
 use App\Dto\AtivityUpsertDto;
 use App\Dto\DatesFilterDto;
 use App\Enum\ActivityUnit;
+use App\Enum\GoalPeriod;
 use App\Repository\ActivityRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\RecordRepository;
 use App\Security\ActivityVoter;
 use App\Security\CategoryVoter;
 use App\Service\ActivityService;
-use App\Service\GoalService;
 use App\Service\RecordService;
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -30,7 +30,6 @@ final class ActivityController extends AbstractController
         private readonly CategoryRepository $categoryRepository,
         private readonly ActivityRepository $activityRepository,
         private readonly ActivityService $activityService,
-        private readonly GoalService $goalService,
         private readonly RecordRepository $recordRepository,
         private readonly RecordService $recordService,
     ) {}
@@ -49,11 +48,11 @@ final class ActivityController extends AbstractController
             );
         }
 
-        $activity = $this->activityRepository->getActivityById($id);
-        $records = $this->recordRepository->getRecordsByActivityId($activity['id'], $datesFilter);
+        $activity = $this->activityRepository->getActivityByIdOrm($id);
+        $records = $this->recordRepository->getRecordsByActivityId($activity->getId(), $datesFilter);
         $activityCount = $this->recordRepository->getActivityCountFromRecords($id, $datesFilter);
         $activitySum = $this->recordRepository->getActivitySumFromFecords($id, $datesFilter);
-        $category = $this->categoryRepository->getCategoryById($activity['category_id']);
+        $category = $this->categoryRepository->getCategoryById($activity->getCategoryId());
 
         return $this->render('activity/view.html.twig', [
             'buttons' => RecordService::RECORD_FILTERS,
@@ -88,21 +87,19 @@ final class ActivityController extends AbstractController
         if ($request->getMethod() === 'POST') {
             $name = $request->request->get('name');
             $unit = (int) $request->request->get('unit');
-            $goal = (int) $request->request->get('goal');
+            $goals = $request->request->all('goal');
             $isDescriptionEnabled = (bool) $request->request->has('description_enabled');
-
             $unit = ActivityUnit::from($unit);
+
             $this->activityService->create(
                 new AtivityUpsertDto(
                     $name,              
                     $id,
                     $unit, 
-                    $goal, 
+                    $goals, 
                     $isDescriptionEnabled
                 )
             );
-
-            $this->goalService->create($id, $goal);
 
             return $this->redirectToRoute('category_view', [
                 'id' => $id,
@@ -113,6 +110,7 @@ final class ActivityController extends AbstractController
 
         return $this->render('activity/new.html.twig', [
             'category' => $category,
+            'periods' => GoalPeriod::cases()
         ]);
     }
 
@@ -122,7 +120,7 @@ final class ActivityController extends AbstractController
     {
         $user = $this->getUser();
 
-        $activity = $this->activityRepository->getActivityById($id);
+        $activity = $this->activityRepository->getActivityByIdOrm($id);
         $categories = $this->categoryRepository->getUserCategoriesSortedByLastRecord($user->getId());
 
 
@@ -130,34 +128,33 @@ final class ActivityController extends AbstractController
             $name = $request->request->get('name');
             $categoryId = (int) $request->request->get('category_id');
             $unit = (int) $request->request->get('unit');
-            $goal = (int) $request->request->get('goal');
+            $goals = $request->request->all('goal');
             $isDescriptionEnabled = (bool) $request->request->has('description_enabled');
-
             $unit = ActivityUnit::from($unit);
+
             $this->activityService->update(
                 $id,
                 new AtivityUpsertDto(
                     $name,              
                     $categoryId, 
                     $unit, 
-                    $goal, 
+                    $goals, 
                     $isDescriptionEnabled
                 )
             );
-
-            $this->goalService->create($id, $goal);
 
             return $this->redirectToRoute('activity_view', [
                 'id' => $id,
             ]);
         }
 
-        $category = $this->categoryRepository->getCategoryById($activity['category_id']);
+        $category = $this->categoryRepository->getCategoryById($activity->getCategoryId());
 
         return $this->render('activity/update.html.twig', [
             'category' => $category,
             'activity' => $activity,
             'categories' => $categories,
+            'periods' => GoalPeriod::cases()
         ]);
     }
 }
