@@ -22,12 +22,15 @@ class RecordRepository extends ServiceEntityRepository
 
     public function getPopularRecordsByActivityId(int $id, int $limit = 3): array
     {
+        $today = new DateTimeImmutable('today');
         $sql = 'SELECT sub.amount 
                 FROM (
                     SELECT r.amount AS amount
                     FROM records AS r
                     INNER JOIN activities AS a ON a.id = r.activity_id
                     WHERE r.activity_id = :id
+                        AND r.created_at >= :dateFrom
+                        AND r.created_at < :dateTo
                     GROUP BY r.amount
                     ORDER BY COUNT(r.amount) DESC 
                     LIMIT :limitRows
@@ -36,6 +39,8 @@ class RecordRepository extends ServiceEntityRepository
 
         $records = $this->getEntityManager()->getConnection()->executeQuery($sql, [
             'id' => $id,
+            'dateFrom' => $today->modify('-30 day')->format('Y-m-d 00:00:00'),
+            'dateTo' => $today->modify('+1 day')->format('Y-m-d 00:00:00'),
             'limitRows' => $limit,
         ])->fetchAllAssociative();
 
