@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\CategoryViewDto;
+use App\Entity\Category;
 use App\Enum\GoalPeriod;
 use App\Repository\CategoryRepository;
 use App\Security\CategoryVoter;
@@ -55,7 +57,7 @@ final class CategoryController extends AbstractController
             $this->categoryService->update($id, $name);
 
             return $this->redirectToRoute('category_view', [
-                'id' => $category['id'],
+                'id' => $category->getId(),
             ]);
         }
 
@@ -70,7 +72,9 @@ final class CategoryController extends AbstractController
     {
         $user = $this->getUser();
         $category = $this->categoryRepository->getCategoryById($id);
-        $activities = $this->activityService->getActivitiesWithStats($category['id'], $user);
+        $categoryDto = $this->mapCategoryToDto($category);
+
+        $activities = $this->activityService->getActivitiesWithStats($categoryDto->id, $user);
         $goals = $this->goalService->getGoalsByCategoryId($id);
 
         foreach ($activities as $index => $activity) {
@@ -85,23 +89,23 @@ final class CategoryController extends AbstractController
             }
         }
 
-        $category['goals'] = 0;
-        $category['goalsCompleted'] = 0;
+        $categoryDto->goals = 0;
+        $categoryDto->goalsCompleted = 0;
 
         foreach ($activities as $activity) {
             if ($activity['goals'][GoalPeriod::DAY->value] > 0) {
-                $category['goals']++;
+                $categoryDto->goals++;
             }
             if (
                 $activity['count'] >= $activity['goals'][GoalPeriod::DAY->value]
                 && $activity['goals'][GoalPeriod::DAY->value] > 0
             ) {
-                $category['goalsCompleted']++;
+                $categoryDto->goalsCompleted++;
             }
         }
 
         return $this->render('category/view.html.twig', [
-            'category' => $category,
+            'category' => $categoryDto,
             'activities' => $activities,
         ]);
     }
@@ -113,5 +117,15 @@ final class CategoryController extends AbstractController
         $this->categoryService->delete($id);
 
         return $this->redirectToRoute('dashboard_index');
+    }
+
+    private function mapCategoryToDto(Category $category): CategoryViewDto
+    {
+        $categoryDto = new CategoryViewDto();
+        $categoryDto->id = $category->getId();
+        $categoryDto->name = $category->getName();
+        $categoryDto->userId = $category->getUserId();
+
+        return $categoryDto;
     }
 }

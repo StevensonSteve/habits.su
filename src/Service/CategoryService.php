@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Entity\Category;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -19,15 +20,12 @@ final class CategoryService
     {
         $user = $this->security->getUser();
 
-        $sql = "INSERT INTO categories (name, user_id, created_at, updated_at) 
-            VALUES (:name, :userId, :createdAt, :updatedAt)";
+        $category = new Category();
+        $category->setName($name);
+        $category->setUserId($user->getId());
 
-        $this->entityManager->getConnection()->executeQuery($sql, [
-            'name' => $name,
-            'userId' => $user->getId(),
-            'createdAt' => new DateTimeImmutable()->format("Y-m-d H:i:s"),
-            'updatedAt' => new DateTimeImmutable()->format("Y-m-d H:i:s"),
-        ]);
+        $this->entityManager->persist($category);
+        $this->entityManager->flush();
     }
 
     public function update(int $id, string $name): void

@@ -28,7 +28,7 @@ final class RecordController extends AbstractController
     ) {}
 
     #[Route('/new/activity/{id}', name: 'record_new')]
-    #[IsGranted(ActivityVoter::MANAGE, subject: 'id')]
+    #[IsGranted(RecordVoter::MANAGE, subject: 'id')]
     public function new(int $id, Request $request): Response
     {
         $amount = (float) $request->request->get('amount', 0);
@@ -50,16 +50,16 @@ final class RecordController extends AbstractController
             );
         } elseif (
             (
-                (fmod($amount, 1.0) === 0.0 && $activity['unit'] !== ActivityUnit::KILOMETERS->value)
-                || $activity['unit'] === ActivityUnit::KILOMETERS->value
+                (fmod($amount, 1.0) === 0.0 && $activity->getUnit() !== ActivityUnit::KILOMETERS->value)
+                || $activity->getUnit() === ActivityUnit::KILOMETERS->value
             ) && $amount > 0.0
         ) {
             $this->recordService->create($amount, $id, $createdAt, $description);
 
             $this->addFlash(
                 'success',
-                'Создана запись: ' . $activity['name'] . ' · ' . $amount . ' '
-                . ActivityUnit::from($activity['unit'])->label(),
+                'Создана запись: ' . $activity->getName() . ' · ' . $amount . ' '
+                . ActivityUnit::from($activity->getUnit())->label(),
             );
         } else {
             $this->addFlash(
@@ -70,11 +70,11 @@ final class RecordController extends AbstractController
 
         if (! $date) {
             return $this->redirectToRoute('category_view', [
-                'id' => $activity['category_id'],
+                'id' => $activity->getCategoryId(),
             ]);
         } else {
             return $this->redirectToRoute('activity_view', [
-                'id' => $activity['id'],
+                'id' => $activity->getId(),
             ]);
         }
     }
@@ -83,7 +83,8 @@ final class RecordController extends AbstractController
     #[IsGranted(RecordVoter::MANAGE, subject: 'id')]
     public function delete(int $id): Response
     {
-        $activityId = $this->recordRepository->getActivityId($id);
+        $record = $this->recordRepository->getActivityId($id);
+        $activityId = $record->getActivityId();
         $this->recordService->delete($id);
 
         return $this->redirectToRoute('activity_view', [

@@ -52,7 +52,12 @@ class Category
         $this->name = $name;
     }
 
-    public function getUserId(): string
+    public function setUserId(int $userId): void
+    {
+        $this->userId = $userId;
+    }
+
+    public function getUserId(): int
     {
         return $this->userId;
     }

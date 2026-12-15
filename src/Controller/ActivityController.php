@@ -48,7 +48,7 @@ final class ActivityController extends AbstractController
             );
         }
 
-        $activity = $this->activityRepository->getActivityByIdOrm($id);
+        $activity = $this->activityRepository->getActivityById($id);
         $records = $this->recordRepository->getRecordsByActivityId($activity->getId(), $datesFilter);
         $activityCount = $this->recordRepository->getActivityCountFromRecords($id, $datesFilter);
         $activitySum = $this->recordRepository->getActivitySumFromFecords($id, $datesFilter);
@@ -76,7 +76,7 @@ final class ActivityController extends AbstractController
         $this->activityService->delete($id);
 
         return $this->redirectToRoute('category_view', [
-            'id' => $activity['category_id'],
+            'id' => $activity->getCategoryId(),
         ]);
     }
 
@@ -120,7 +120,7 @@ final class ActivityController extends AbstractController
     {
         $user = $this->getUser();
 
-        $activity = $this->activityRepository->getActivityByIdOrm($id);
+        $activity = $this->activityRepository->getActivityById($id);
         $categories = $this->categoryRepository->getUserCategoriesSortedByLastRecord($user->getId());
 
 

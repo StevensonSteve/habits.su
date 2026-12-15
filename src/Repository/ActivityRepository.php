@@ -21,22 +21,10 @@ class ActivityRepository extends ServiceEntityRepository
 
     public function getAllActivity(): array
     {
-        $sql = 'SELECT * FROM activities';
-
-        return $this->getEntityManager()->getConnection()->executeQuery($sql)
-            ->fetchAllAssociative();
+        return $this->getEntityManager()->getRepository(Activity::class)->findAll(); 
     }
 
-    public function getActivityById(int $id): array|false
-    {
-        $sql = 'SELECT * FROM activities WHERE id = :id';
-
-        return $this->getEntityManager()->getConnection()->executeQuery($sql, [
-            'id' => $id,
-        ])->fetchAssociative();
-    }
-
-    public function getActivityByIdOrm(int $id): Activity
+    public function getActivityById(int $id): Activity
     {
         return $this->getEntityManager()->getRepository(Activity::class)->find($id); 
     }

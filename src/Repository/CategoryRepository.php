@@ -18,13 +18,9 @@ class CategoryRepository extends ServiceEntityRepository
         parent::__construct($registry, Category::class);
     }
 
-    public function getCategoryById(int $id): array|false
+    public function getCategoryById(int $id): Category|null
     {
-        $sql = 'SELECT * FROM categories WHERE id = :id';
-
-        return $this->getEntityManager()->getConnection()->executeQuery($sql, [
-            'id' => $id,
-        ])->fetchAssociative();
+        return $this->getEntityManager()->getRepository(Category::class)->find($id);
     }
 
     public function getUserCategoriesSortedByLastRecord(int $userId): array

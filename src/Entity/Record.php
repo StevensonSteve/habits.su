@@ -60,15 +60,24 @@ class Record
         $this->amount = $amount;
     }
 
+    public function getActivityId(): int
+    {
+        return $this->activityId;
+    }
+
+    public function setActivityId(int $activityId): void
+    {
+        $this->activityId = $activityId;
+    }
+
     public function getDescription(): ?string
     {
         return $this->description;
     }
 
-    public function setDescription(?string $description): self
+    public function setDescription(?string $description): void
     {
         $this->description = $description;
-        return $this;
     }
 
     public function getCreatedAt(): DateTimeImmutable

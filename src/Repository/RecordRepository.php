@@ -86,12 +86,9 @@ class RecordRepository extends ServiceEntityRepository
         ])->fetchAllKeyValue();
     }
 
-    public function getActivityId(int $id): mixed
+    public function getActivityId(int $id): Record
     {
-        $sql = 'SELECT activity_id FROM records WHERE id = :id';
-        return $this->getEntityManager()->getConnection()->executeQuery($sql, [
-            'id' => $id,
-        ])->fetchOne();
+        return $this->getEntityManager()->getRepository(Record::class)->find($id); 
     }
 
     public function getActivityAndAmountSum(int $userId, DateTimeImmutable $dateFrom, DateTimeImmutable $dateTo): array
