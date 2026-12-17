@@ -70,7 +70,7 @@ final class RecordController extends AbstractController
 
         if (! $date) {
             return $this->redirectToRoute('category_view', [
-                'id' => $activity->getCategoryId(),
+                'id' => $activity->getCategory()->getId(),
             ]);
         } else {
             return $this->redirectToRoute('activity_view', [
@@ -84,7 +84,7 @@ final class RecordController extends AbstractController
     public function delete(int $id): Response
     {
         $record = $this->recordRepository->getActivityId($id);
-        $activityId = $record->getActivityId();
+        $activityId = $record->getActivity()->getId();
         $this->recordService->delete($id);
 
         return $this->redirectToRoute('activity_view', [

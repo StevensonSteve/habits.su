@@ -24,11 +24,8 @@ class Activity
     #[ORM\Column(length: 255)]
     private string $name;
 
-    #[ORM\Column(name: 'category_id', type: Types::INTEGER)]
-    private int $categoryId;
-
     #[ORM\Column(name: 'description_enabled', type: Types::BOOLEAN, options: [
-        'default' => false
+        'default' => false,
     ])]
     private bool $isDescriptionEnabled = false;
 
@@ -41,25 +38,36 @@ class Activity
     #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $updatedAt;
 
+    /**
+     * @var Collection<int, Goal>
+     */
     #[ORM\OneToMany(targetEntity: Goal::class, mappedBy: 'activity', indexBy: 'period')]
     private Collection $goals;
 
+    /**
+     * @var Collection<int, Record>
+     */
+    #[ORM\OneToMany(targetEntity: Record::class, mappedBy: 'activity')]
+    private Collection $records;
+
     #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'activities')]
+    #[ORM\JoinColumn(name: 'category_id', nullable: false)]
     private Category $category;
 
     public function __construct()
     {
         $this->goals = new ArrayCollection();
+        $this->records = new ArrayCollection();
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = clone $this->createdAt;
     }
 
-    public function getCategory(): ?Category
+    public function getCategory(): Category
     {
         return $this->category;
     }
 
-    public function setCategory(?Category $category): self
+    public function setCategory(Category $category): self
     {
         $this->category = $category;
 
@@ -72,6 +80,14 @@ class Activity
     public function getGoals(): Collection
     {
         return $this->goals;
+    }
+
+    /**
+     * @return Collection<int, Record>
+     */
+    public function getRecords(): Collection
+    {
+        return $this->records;
     }
 
     public function getId(): ?int
@@ -87,16 +103,6 @@ class Activity
     public function setName(string $name): void
     {
         $this->name = $name;
-    }
-
-    public function getCategoryId(): int
-    {
-        return $this->categoryId;
-    }
-
-    public function setCategoryId(int $categoryId): void
-    {
-        $this->categoryId = $categoryId;
     }
 
     public function getUnit(): int
@@ -141,15 +147,27 @@ class Activity
 
     public function removeGoal(Goal $goal): self
     {
-        if ($this->goals->removeElement($goal)) {
-            if ($goal->getActivity() === $this) {
-                $goal->setActivity(null);
-            }
+        $this->goals->removeElement($goal);
+
+        return $this;
+    }
+
+    public function addRecord(Record $record): self
+    {
+        if (!$this->records->contains($record)) {
+            $this->records->add($record);
+            $record->setActivity($this);
         }
 
         return $this;
     }
 
+    public function removeRecord(Record $record): self
+    {
+        $this->records->removeElement($record);
+
+        return $this;
+    }
 
     #[ORM\PreUpdate]
     public function onUpdate(): void

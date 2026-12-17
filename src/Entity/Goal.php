@@ -32,6 +32,7 @@ class Goal
     private DateTimeImmutable $updatedAt;
 
     #[ORM\ManyToOne(targetEntity: Activity::class, inversedBy: 'goals')]
+    #[ORM\JoinColumn(name: 'activity_id', nullable: false)]
     private Activity $activity;
 
     public function __construct()
@@ -40,12 +41,12 @@ class Goal
         $this->updatedAt = clone $this->createdAt;
     }
 
-    public function getActivity(): ?Activity
+    public function getActivity(): Activity
     {
         return $this->activity;
     }
 
-    public function setActivity(?Activity $activity): self
+    public function setActivity(Activity $activity): self
     {
         $this->activity = $activity;
 

@@ -52,7 +52,7 @@ final class ActivityController extends AbstractController
         $records = $this->recordRepository->getRecordsByActivityId($activity->getId(), $datesFilter);
         $activityCount = $this->recordRepository->getActivityCountFromRecords($id, $datesFilter);
         $activitySum = $this->recordRepository->getActivitySumFromFecords($id, $datesFilter);
-        $category = $this->categoryRepository->getCategoryById($activity->getCategoryId());
+        $category = $activity->getCategory();
 
         return $this->render('activity/view.html.twig', [
             'buttons' => RecordService::RECORD_FILTERS,
@@ -76,7 +76,7 @@ final class ActivityController extends AbstractController
         $this->activityService->delete($id);
 
         return $this->redirectToRoute('category_view', [
-            'id' => $activity->getCategoryId(),
+            'id' => $activity->getCategory()->getId(),
         ]);
     }
 
@@ -148,7 +148,7 @@ final class ActivityController extends AbstractController
             ]);
         }
 
-        $category = $this->categoryRepository->getCategoryById($activity->getCategoryId());
+        $category = $activity->getCategory();
 
         return $this->render('activity/update.html.twig', [
             'category' => $category,

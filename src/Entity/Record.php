@@ -8,7 +8,7 @@ use App\Repository\RecordRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints as Assert; 
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RecordRepository::class)]
 #[ORM\Table(name: 'records')]
@@ -23,9 +23,6 @@ class Record
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private string $amount;
 
-    #[ORM\Column(name: 'activity_id', type: Types::INTEGER)]
-    private int $activityId;
-
     #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     #[Assert\Length(
         max: 255,
@@ -38,6 +35,10 @@ class Record
 
     #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $updatedAt;
+
+    #[ORM\ManyToOne(targetEntity: Activity::class, inversedBy: 'records')]
+    #[ORM\JoinColumn(name: 'activity_id', nullable: false)]
+    private Activity $activity;
 
     public function __construct()
     {
@@ -60,14 +61,16 @@ class Record
         $this->amount = $amount;
     }
 
-    public function getActivityId(): int
+    public function getActivity(): Activity
     {
-        return $this->activityId;
+        return $this->activity;
     }
 
-    public function setActivityId(int $activityId): void
+    public function setActivity(Activity $activity): self
     {
-        $this->activityId = $activityId;
+        $this->activity = $activity;
+
+        return $this;
     }
 
     public function getDescription(): ?string

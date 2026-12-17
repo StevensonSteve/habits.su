@@ -124,7 +124,7 @@ final class CategoryController extends AbstractController
         $categoryDto = new CategoryViewDto();
         $categoryDto->id = $category->getId();
         $categoryDto->name = $category->getName();
-        $categoryDto->userId = $category->getUserId();
+        $categoryDto->userId = $category->getUser()->getId();
 
         return $categoryDto;
     }

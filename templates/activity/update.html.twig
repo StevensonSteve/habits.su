@@ -56,7 +56,7 @@
             
           <option value="" disabled>Выберите категорию</option>
           {% for category in categories %}
-              {% set is_selected = (category.id == activity.categoryId) %}
+              {% set is_selected = (category.id == activity.category.id) %}
               <option value="{{ category.id }}" {{ is_selected ? 'selected' : '' }}>
                   {{ category.name }}
               </option>
