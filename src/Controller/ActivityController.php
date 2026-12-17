@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Dto\AtivityUpsertDto;
-use App\Dto\DatesFilterDto;
+use App\Dto\Activity\AtivityUpsertDto;
+use App\Dto\Filter\DatesFilterDto;
 use App\Enum\ActivityUnit;
 use App\Enum\GoalPeriod;
 use App\Repository\ActivityRepository;

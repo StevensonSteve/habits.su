@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Dto\AtivityUpsertDto;
+use App\Dto\Activity\AtivityUpsertDto;
 use App\Enum\ActivityUnit;
 use App\Repository\ActivityRepository;
 use App\Repository\RecordRepository;

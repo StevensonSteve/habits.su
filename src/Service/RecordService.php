@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Dto\DatesFilterDto;
+use App\Dto\Filter\DatesFilterDto;
 use App\Repository\ActivityRepository;
 use App\Repository\RecordRepository;
 use DateTimeImmutable;

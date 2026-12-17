@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Dto\DashboardActivityGoalRowDto;
+use App\Dto\Dashboard\DashboardActivityGoalRowDto;
 use App\Entity\Activity;
 use App\Entity\Category;
 use App\Entity\User;

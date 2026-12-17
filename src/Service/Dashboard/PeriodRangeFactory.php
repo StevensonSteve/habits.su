@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Service;
+namespace App\Service\Dashboard;
 
-use App\Dto\PeriodRange;
+use App\Dto\Dashboard\PeriodRange;
 use App\Enum\GoalPeriod;
 use DateTimeImmutable;
 

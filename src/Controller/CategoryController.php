@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Dto\CategoryViewDto;
+use App\Dto\Category\CategoryViewDto;
 use App\Entity\Category;
 use App\Enum\GoalPeriod;
 use App\Repository\CategoryRepository;

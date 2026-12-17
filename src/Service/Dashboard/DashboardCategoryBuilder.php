@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Dto;
+namespace App\Service\Dashboard;
+
+use App\Dto\Dashboard\DashboardActivityDto;
+use App\Dto\Dashboard\DashboardCategoryDto;
 
 final class DashboardCategoryBuilder
 {

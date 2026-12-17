@@ -2,25 +2,27 @@
 
 declare(strict_types=1);
 
-namespace App\Service;
+namespace App\Service\Dashboard;
 
-use App\Dto\DashboardActivityDto;
-use App\Dto\DashboardActivityGoalRowDto;
-use App\Dto\DashboardCategoryBuilder;
-use App\Dto\DashboardCategoryDto;
-use App\Dto\DashboardSummaryDto;
-use App\Dto\DashboardViewDto;
-use App\Dto\PeriodRange;
-use App\Dto\Progress;
+use App\Dto\Dashboard\DashboardActivityDto;
+use App\Dto\Dashboard\DashboardActivityGoalRowDto;
+use App\Dto\Dashboard\DashboardCategoryDto;
+use App\Dto\Dashboard\DashboardSummaryDto;
+use App\Dto\Dashboard\DashboardViewDto;
+use App\Dto\Dashboard\PeriodRange;
+use App\Dto\Dashboard\Progress;
 use App\Entity\User;
 use App\Enum\GoalPeriod;
 use App\Repository\ActivityRepository;
+use App\Repository\CategoryRepository;
 use App\Repository\RecordRepository;
+use App\Service\StrikeService;
 
 final class DashboardService
 {
     public function __construct(
         private readonly ActivityRepository $activityRepository,
+        private readonly CategoryRepository $categoryRepository,
         private readonly RecordRepository $recordRepository,
         private readonly StrikeService $strikeService,
         private readonly PeriodRangeFactory $periodRangeFactory,
@@ -28,13 +30,14 @@ final class DashboardService
 
     public function getDashboard(User $user, GoalPeriod $period): DashboardViewDto
     {
+        $userId = (int) $user->getId();
         $range = $this->periodRangeFactory->create($period);
         $rows = $this->activityRepository->getUserActivitiesWithGoalForPeriod(
-            (int) $user->getId(),
+            $userId,
             $period->value,
         );
         $sums = $this->recordRepository->getRecordSumByRange(
-            (int) $user->getId(),
+            $userId,
             $range->from,
             $range->toExclusive,
         );
@@ -65,6 +68,18 @@ final class DashboardService
             if ($activity->isComplete()) {
                 ++$completed;
             }
+        }
+
+        foreach ($this->categoryRepository->getUserCategoriesSortedByLastRecord($userId) as $categoryRow) {
+            $categoryId = (int) $categoryRow['id'];
+            if (isset($categories[$categoryId])) {
+                continue;
+            }
+
+            $categories[$categoryId] = new DashboardCategoryBuilder(
+                $categoryId,
+                (string) $categoryRow['name'],
+            );
         }
 
         return new DashboardViewDto(
