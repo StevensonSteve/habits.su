@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'goals')]
+#[ORM\UniqueConstraint(name: 'uniq_goals_activity_period', columns: ['activity_id', 'period'])]
 #[ORM\HasLifecycleCallbacks]
 class Goal
 {

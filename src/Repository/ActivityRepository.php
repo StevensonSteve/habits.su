@@ -45,10 +45,15 @@ class ActivityRepository extends ServiceEntityRepository
     {
         $sql = 'SELECT a.id, g.value
             FROM activities AS a
-            INNER JOIN categories AS c ON a.category_id = c.id
-            INNER JOIN goals AS g ON g.activity_id = a.id
-            WHERE a.category_id = :categoryId
-            AND g.period = :goalPeriod'; 
+            INNER JOIN goals AS g ON g.id = (
+                SELECT g2.id
+                FROM goals AS g2
+                WHERE g2.activity_id = a.id
+                    AND g2.period = :goalPeriod
+                ORDER BY g2.value DESC, g2.id DESC
+                LIMIT 1
+            )
+            WHERE a.category_id = :categoryId';
 
         return $this->getEntityManager()->getConnection()->executeQuery($sql, [
             'categoryId' => $categoryId,
@@ -61,16 +66,26 @@ class ActivityRepository extends ServiceEntityRepository
      */
     public function getUserActivitiesWithGoalForPeriod(int $userId, int $goalPeriod): array
     {
+        // One row per activity: live goal = max value for the period (duplicates may exist in DB).
         $sql = 'SELECT a.id, a.name, a.unit, c.id AS category_id, c.name AS category_name, g.value AS goal
             FROM activities AS a
             INNER JOIN categories AS c ON c.id = a.category_id
-            INNER JOIN goals AS g ON g.activity_id = a.id
-            LEFT JOIN records AS r ON r.activity_id = a.id
+            INNER JOIN goals AS g ON g.id = (
+                SELECT g2.id
+                FROM goals AS g2
+                WHERE g2.activity_id = a.id
+                    AND g2.period = :goalPeriod
+                    AND g2.value > 0
+                ORDER BY g2.value DESC, g2.id DESC
+                LIMIT 1
+            )
+            LEFT JOIN (
+                SELECT activity_id, MAX(created_at) AS last_at
+                FROM records
+                GROUP BY activity_id
+            ) AS lr ON lr.activity_id = a.id
             WHERE c.user_id = :userId
-                AND g.period = :goalPeriod
-                AND g.value > 0
-            GROUP BY a.id, a.name, a.unit, c.id, c.name, g.value
-            ORDER BY MAX(r.created_at) DESC NULLS LAST, c.id ASC, a.id ASC';
+            ORDER BY lr.last_at DESC NULLS LAST, c.id ASC, a.id ASC';
 
         $rows = $this->getEntityManager()->getConnection()->executeQuery($sql, [
             'userId' => $userId,
