@@ -20,4 +20,15 @@ enum ActivityUnit: int
             self::PAGES => 'стр',
         };
     }
+
+    public function format(float $amount): string
+    {
+        if ($this === self::KILOMETERS) {
+            $formatted = rtrim(rtrim(number_format($amount, 1, '.', ''), '0'), '.');
+
+            return $formatted === '' ? '0' : $formatted;
+        }
+
+        return (string) (int) round($amount);
+    }
 }

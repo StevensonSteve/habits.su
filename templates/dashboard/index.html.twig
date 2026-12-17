@@ -3,76 +3,139 @@
 {% block title %}Трекер привычек{% endblock %}
 
 {% block body %}
+{% set periodKey = dashboard.period.shortKey %}
+{% set isDay = dashboard.isDay %}
+{% set accent = {
+  day: { text: 'text-brand', soft: 'bg-brand-soft/60', bar: 'bg-brand', ring: '#2563eb', summaryBg: 'bg-page border-line' },
+  week: { text: 'text-violet-700', soft: 'bg-violet-50', bar: 'bg-violet-600', ring: '#7c3aed', summaryBg: 'bg-violet-50 border-violet-200' },
+  month: { text: 'text-orange-700', soft: 'bg-orange-50', bar: 'bg-orange-500', ring: '#ea580c', summaryBg: 'bg-orange-50 border-orange-200' },
+  year: { text: 'text-slate-700', soft: 'bg-slate-50', bar: 'bg-slate-600', ring: '#475569', summaryBg: 'bg-slate-50 border-line' }
+}[periodKey] %}
+{% set circumference = 97.389 %}
+{% set dash = (dashboard.summary.percent / 100) * circumference %}
 
-      <div class="flex px-4 py-2 md:p-5 items-center justify-between bg-card">
-        <h2 class="text-lg md:text-xl font-semibold text-slate-800">Категории</h2>
-        <a class="text-xs md:text-sm font-medium text-brand hover:underline bg-brand-soft px-3 py-1.5 rounded-lg transition-colors" href="{{ path('category_new') }}" onclick="show('category-form');return false;">
-          + категория
-        </a>
+    <div class="flex-1 space-y-2.5 overflow-y-auto p-3 pb-5 md:p-4">
+      <div class="flex items-center justify-end">
+        <a class="rounded-lg bg-brand-soft px-3 py-1 text-xs font-medium text-brand" href="{{ path('category_new') }}">+ категория</a>
       </div>
-    </div>
+      <div class="grid grid-cols-4 gap-0.5 rounded-xl bg-slate-100 p-0.5 text-[11px] font-semibold">
+        {% for p in periods %}
+          {% set key = p.shortKey %}
+          {% set active = key == periodKey %}
+          {% set activeClass = {
+            day: 'bg-white text-brand shadow-sm',
+            week: 'bg-white text-violet-700 shadow-sm',
+            month: 'bg-white text-orange-700 shadow-sm',
+            year: 'bg-white text-slate-700 shadow-sm'
+          }[key] %}
+          <a
+            href="{{ path('dashboard_index', { period: key }) }}"
+            class="rounded-lg py-1.5 text-center {{ active ? activeClass : 'text-muted hover:text-ink' }}"
+          >
+            {{ p.chipLabel }}
+          </a>
+        {% endfor %}
+      </div>
 
-    <div class="p-4 md:p-6 flex-1 overflow-y-auto pb-6 md:pb-6">
-      
-      <div class="space-y-2 md:space-y-0 md:grid md:grid-cols-2 md:gap-4">
-        {% if categories is not empty %}
-            {% for category in categories %}
-              <div class="overflow-hidden rounded-xl border border-line">
-                <a href="{{ path('category_view', {'id': category.id}) }}">
-                  <div class="flex items-center justify-between bg-brand-soft/60 px-2.5 py-1.5">
-                      <span class="font-bold text-slate-700">{{ category.name }}</span>
-                      <span class="text-[11px] font-semibold text-brand">2/3</span>
-                  </div>
-                </a>
-                {% if activities is not empty %}
-                  <div class="divide-y divide-line bg-card">
-                    {% for activity in activities %}
-                      {% if activity.category.id === category.id %}
-                        <a href="{{ path('activity_view', {'id': activity.id}) }}" >
-                          <div class="flex items-center gap-1.5 px-2.5 py-1.5">
-                              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-ok"></span>
-                              <span class="min-w-0 flex-1 truncate text-slate-700">{{ activity.name }}</span>
-                              <span class="text-[10px] text-warn">🔥12</span>
-                              <span class="tabular-nums text-[11px] text-ok">20/20&nbsp;раз</span>
-                              <span class="w-6 text-right text-[10px] font-medium text-ok">ok</span>
-                          </div>
-                        </a>
-                        {% endif %}
-                    {% endfor %}
-                  </div>
-                {% endif %}
-              </div>                 
-              {# <a href="{{ path('category_view', {'id': category.id}) }}" class="block w-full rounded-xl border border-line bg-page p-3 text-left hover:border-brand hover:shadow-sm transition-all min-h-[56px]">
-                <div class="flex justify-between items-center">
-                  <span class="font-bold text-slate-700 text-lg md:text-xl truncate">{{ category.name }}</span>
-                  {% if category.goals > 0 %}
-                    <span class="
-                        rounded-full px-3 py-0.5 text-xs font-semibold whitespace-nowrap ml-2
-                        {{ category.goalsCompleted > 0 ? "border-brand bg-brand/20 text-brand border-2" : "text-brand ring-line ring-2" }}"
-                    >
-                      {{ category.goalsCompleted }}/{{ category.goals }}
-                    </span>
-                  {% endif %}
-                </div>
-                {% if category.goals > 0 %}
-                  <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-blue-100">
-                    <div class="h-full w-{{ category.goalsCompleted }}/{{ category.goals }} rounded-full bg-brand"></div>
-                  </div>
-                {% endif %}
-              </a> #}
-            {% endfor %}
-        {% else %}
-            <div class="md:col-span-2 rounded-xl border border-dashed border-line p-8 text-center text-xs md:text-sm text-muted">
-                Категории на сегодня не созданы.
+      {% if isDay %}
+        <div class="flex items-center gap-3 rounded-2xl border border-line bg-page px-3 py-2.5">
+          <div class="relative h-12 w-12 shrink-0">
+            <svg class="h-12 w-12 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#dbeafe" stroke-width="3" />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ accent.ring }}" stroke-width="3" stroke-dasharray="{{ dash|number_format(1, '.', '') }} {{ circumference }}" stroke-linecap="round" />
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center text-[10px] font-semibold">{{ dashboard.summary.percent }}%</div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] font-medium uppercase tracking-wide {{ accent.text }}">{{ dashboard.dateLabel }}</div>
+            <div class="text-base font-semibold leading-tight">{{ dashboard.summaryLabel }}</div>
+          </div>
+        </div>
+      {% else %}
+        <div class="rounded-2xl border {{ accent.summaryBg }} px-3 py-2.5">
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-medium uppercase tracking-wide {{ accent.text }}">{{ dashboard.dateLabel }}</div>
+              <div class="text-lg font-semibold">{{ dashboard.summaryLabel }}</div>
             </div>
-        {% endif %}
-      </div>
+            {% if dashboard.summary.daysLeft is not null %}
+              <div class="text-right text-[11px] {{ accent.text }}/80">осталось<br/><b>{{ dashboard.summary.daysLeft }}</b> дн</div>
+            {% endif %}
+          </div>
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
+            <div class="h-full rounded-full {{ accent.bar }}" style="width: {{ dashboard.summary.percent }}%"></div>
+          </div>
+        </div>
+      {% endif %}
 
+      {% if dashboard.categories is not empty %}
+        <div class="space-y-2.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+          {% for category in dashboard.categories %}
+            <div class="overflow-hidden rounded-xl border border-line">
+              <a href="{{ path('category_view', { id: category.id }) }}">
+                <div class="flex items-center justify-between {{ category.goalsCompleted > 0 ? accent.soft : 'bg-slate-50' }} px-2.5 py-1.5">
+                  <span class="font-bold text-slate-700">{{ category.name }}</span>
+                  <span class="text-[11px] font-semibold {{ category.goalsCompleted > 0 ? accent.text : 'text-muted' }}">
+                    {{ category.goalsCompleted }}/{{ category.goals }}
+                  </span>
+                </div>
+              </a>
+              <div class="divide-y divide-line bg-card">
+                {% for activity in category.activities %}
+                  <a href="{{ path('activity_view', { id: activity.id }) }}" class="block">
+                    {% set status = activity.status.value %}
+                    {% if isDay %}
+                      <div class="flex items-center gap-1.5 px-2.5 py-1.5">
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full
+                          {{ status == 'ok' ? 'bg-ok' : (status == 'progress' ? 'bg-warn' : 'bg-slate-300') }}"></span>
+                        <span class="min-w-0 flex-1 truncate text-slate-700">{{ activity.name }}</span>
+                        {% if activity.strike > 0 %}
+                          <span class="text-[10px] text-warn">🔥{{ activity.strike }}</span>
+                        {% endif %}
+                        <span class="tabular-nums text-[11px] {{ status == 'ok' ? 'text-ok' : 'text-muted' }}">
+                          {{ activity.countLabel }}/{{ activity.goalLabel }}&nbsp;{{ activity.unitLabel }}
+                        </span>
+                        <span class="w-6 text-right text-[10px] font-medium
+                          {{ status == 'ok' ? 'text-ok' : (status == 'progress' ? 'text-warn' : 'text-muted') }}">
+                          {{ status == 'ok' ? 'ok' : (status == 'progress' ? activity.percent ~ '%' : '—') }}
+                        </span>
+                      </div>
+                    {% else %}
+                      <div class="px-2.5 py-1.5">
+                        <div class="flex items-center gap-1.5">
+                          <span class="h-1.5 w-1.5 shrink-0 rounded-full
+                            {{ status == 'ok' ? 'bg-ok' : (status == 'progress' ? 'bg-warn' : 'bg-slate-300') }}"></span>
+                          <span class="min-w-0 flex-1 truncate text-slate-700">{{ activity.name }}</span>
+                          <span class="tabular-nums text-[11px] {{ status == 'ok' ? 'text-ok' : 'text-muted' }}">
+                            {{ activity.countLabel }}/{{ activity.goalLabel }}&nbsp;{{ activity.unitLabel }}
+                          </span>
+                          <span class="w-8 text-right text-[10px] font-medium
+                            {{ status == 'ok' ? 'text-ok' : (status == 'progress' ? 'text-warn' : 'text-muted') }}">
+                            {{ status == 'ok' ? 'ok' : (status == 'progress' ? activity.percent ~ '%' : '—') }}
+                          </span>
+                        </div>
+                        {% if status != 'ok' and activity.paceLabel is not null %}
+                          <p class="mt-0.5 pl-3 text-[10px] text-muted">
+                            осталось {{ activity.remainingLabel }} · ~{{ activity.paceLabel }} {{ activity.unitLabel }}/день
+                          </p>
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-xl border border-dashed border-line p-8 text-center text-xs md:text-sm text-muted">
+          Нет целей на горизонт «{{ dashboard.period.label }}».
+        </div>
+      {% endif %}
     </div>
 
     <nav class="shrink-0 bg-card border-t border-line p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] z-50 flex flex-wrap justify-around gap-2 text-xs font-semibold uppercase tracking-wider md:justify-start md:gap-x-6 md:font-medium md:text-sm">
-      <a class="text-muted hover:text-brand transition-colors py-1 px-2" href="{{ path('activity_log_index') }}" onclick="show('journal');return false;">журнал</a>
-      <a class="text-muted hover:text-bad transition-colors py-1 px-2" href="{{ path('app_logout') }}" onclick="show('login');return false;">выйти</a>
+      <a class="text-muted hover:text-brand transition-colors py-1 px-2" href="{{ path('activity_log_index') }}">журнал</a>
+      <a class="text-muted hover:text-bad transition-colors py-1 px-2" href="{{ path('app_logout') }}">выйти</a>
     </nav>
-
 {% endblock %}

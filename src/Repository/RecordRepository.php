@@ -50,6 +50,19 @@ class RecordRepository extends ServiceEntityRepository
     public function getRecordSumFromToday(int $userId): array
     {
         $today = new DateTimeImmutable('today');
+
+        return $this->getRecordSumByRange(
+            $userId,
+            $today,
+            $today->modify('+1 day'),
+        );
+    }
+
+    /**
+     * @return array<int|string, string|float|int> activity_id => sum
+     */
+    public function getRecordSumByRange(int $userId, DateTimeImmutable $from, DateTimeImmutable $toExclusive): array
+    {
         $sql = 'SELECT r.activity_id, SUM(r.amount) AS count
             FROM records AS r
             INNER JOIN activities AS a ON a.id = r.activity_id
@@ -62,8 +75,8 @@ class RecordRepository extends ServiceEntityRepository
 
         return $this->getEntityManager()->getConnection()->executeQuery($sql, [
             'userId' => $userId,
-            'dateFrom' => $today->format('Y-m-d 00:00:00'),
-            'dateTo' => $today->modify('+1 day')->format('Y-m-d 00:00:00'),
+            'dateFrom' => $from->format('Y-m-d H:i:s'),
+            'dateTo' => $toExclusive->format('Y-m-d H:i:s'),
         ])->fetchAllKeyValue();
     }
 

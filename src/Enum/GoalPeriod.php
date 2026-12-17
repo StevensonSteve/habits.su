@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Enum;
 
-use App\Entity\Goal;
-
 enum GoalPeriod: int
 {
     case DAY = 1;
@@ -20,6 +18,41 @@ enum GoalPeriod: int
             self::WEEK => 'неделя',
             self::MONTH => 'месяц',
             self::YEAR => 'год',
+        };
+    }
+
+    public function shortKey(): string
+    {
+        return match ($this) {
+            self::DAY => 'day',
+            self::WEEK => 'week',
+            self::MONTH => 'month',
+            self::YEAR => 'year',
+        };
+    }
+
+    public function chipLabel(): string
+    {
+        return match ($this) {
+            self::DAY => 'день',
+            self::WEEK => 'нед',
+            self::MONTH => 'мес',
+            self::YEAR => 'год',
+        };
+    }
+
+    public static function tryFromShortKey(?string $key): ?self
+    {
+        if ($key === null || $key === '') {
+            return self::DAY;
+        }
+
+        return match ($key) {
+            'day' => self::DAY,
+            'week' => self::WEEK,
+            'month' => self::MONTH,
+            'year' => self::YEAR,
+            default => null,
         };
     }
 }

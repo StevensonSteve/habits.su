@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Dto\DashboardActivityGoalRowDto;
 use App\Entity\Activity;
 use App\Entity\Category;
 use App\Entity\User;
+use App\Enum\ActivityUnit;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -52,6 +54,40 @@ class ActivityRepository extends ServiceEntityRepository
             'categoryId' => $categoryId,
             'goalPeriod' => $goalPeriod,
         ])->fetchAllAssociative();
+    }
+
+    /**
+     * @return list<DashboardActivityGoalRowDto>
+     */
+    public function getUserActivitiesWithGoalForPeriod(int $userId, int $goalPeriod): array
+    {
+        $sql = 'SELECT a.id, a.name, a.unit, c.id AS category_id, c.name AS category_name, g.value AS goal
+            FROM activities AS a
+            INNER JOIN categories AS c ON c.id = a.category_id
+            INNER JOIN goals AS g ON g.activity_id = a.id
+            LEFT JOIN records AS r ON r.activity_id = a.id
+            WHERE c.user_id = :userId
+                AND g.period = :goalPeriod
+                AND g.value > 0
+            GROUP BY a.id, a.name, a.unit, c.id, c.name, g.value
+            ORDER BY MAX(r.created_at) DESC NULLS LAST, c.id ASC, a.id ASC';
+
+        $rows = $this->getEntityManager()->getConnection()->executeQuery($sql, [
+            'userId' => $userId,
+            'goalPeriod' => $goalPeriod,
+        ])->fetchAllAssociative();
+
+        return array_map(
+            static fn (array $row): DashboardActivityGoalRowDto => new DashboardActivityGoalRowDto(
+                id: (int) $row['id'],
+                name: (string) $row['name'],
+                unit: ActivityUnit::tryFrom((int) $row['unit']) ?? ActivityUnit::COUNT,
+                categoryId: (int) $row['category_id'],
+                categoryName: (string) $row['category_name'],
+                goal: (float) $row['goal'],
+            ),
+            $rows,
+        );
     }
 
     public function getLatestReportedActivitiesByCategoryId(int $categoryId): array
