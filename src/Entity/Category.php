@@ -6,8 +6,10 @@ namespace App\Entity;
 
 use App\Repository\CategoryRepository;
 use DateTimeImmutable;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\Collection;
 
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
 #[ORM\Table(name: 'categories')]
@@ -31,10 +33,29 @@ class Category
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $updated_at;
 
+    #[ORM\OneToMany(targetEntity: Activity::class, mappedBy: 'category', indexBy: 'period')]
+    private Collection $activities;
+
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'categories')]
+    private User $user;
+
     public function __construct()
     {
+        $this->activities = new ArrayCollection();
         $this->created_at = new DateTimeImmutable();
         $this->updated_at = clone $this->created_at;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): self
+    {
+        $this->user = $user;
+
+        return $this;
     }
 
     public function getId(): ?int
@@ -70,6 +91,27 @@ class Category
     public function getUpdatedAt(): DateTimeImmutable
     {
         return $this->updated_at;
+    }
+
+    public function addActivity(Activity $activity): self
+    {
+        if (!$this->activities->contains($activity)) {
+            $this->activities->add($activity);
+            $activity->setCategory($this);
+        }
+
+        return $this;
+    }
+
+    public function removeActivity(Activity $activity): self
+    {
+        if ($this->activities->removeElement($activity)) {
+            if ($activity->getCategory() === $this) {
+                $activity->setCategory(null);
+            }
+        }
+
+        return $this;
     }
 
     #[ORM\PreUpdate]

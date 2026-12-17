@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\User;
+use App\Repository\ActivityRepository;
 use App\Service\DashboardService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +18,7 @@ final class DashboardController extends AbstractController
 {
     public function __construct(
         private readonly DashboardService $dashboardService,
+        private readonly ActivityRepository $activityRepository,
     ) {}
 
     #[Route('', name: 'dashboard_index', methods: ['GET'])]
@@ -24,9 +27,12 @@ final class DashboardController extends AbstractController
         $user = $this->getUser();
 
         $categories = $this->dashboardService->getCategories($user);
+        $activities = $this->activityRepository->getAllUserActivities($user);
+        // dd($activities);
 
         return $this->render('dashboard/index.html.twig', [
             'categories' => $categories,
+            'activities' => $activities,
             'user' => $user,
         ]);
     }

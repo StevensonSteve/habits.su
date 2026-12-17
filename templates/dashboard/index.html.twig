@@ -16,8 +16,33 @@
       
       <div class="space-y-2 md:space-y-0 md:grid md:grid-cols-2 md:gap-4">
         {% if categories is not empty %}
-            {% for category in categories %}                 
-              <a href="{{ path('category_view', {'id': category.id}) }}" class="block w-full rounded-xl border border-line bg-page p-3 text-left hover:border-brand hover:shadow-sm transition-all min-h-[56px]">
+            {% for category in categories %}
+              <div class="overflow-hidden rounded-xl border border-line">
+                <a href="{{ path('category_view', {'id': category.id}) }}">
+                  <div class="flex items-center justify-between bg-brand-soft/60 px-2.5 py-1.5">
+                      <span class="font-bold text-slate-700">{{ category.name }}</span>
+                      <span class="text-[11px] font-semibold text-brand">2/3</span>
+                  </div>
+                </a>
+                {% if activities is not empty %}
+                  <div class="divide-y divide-line bg-card">
+                    {% for activity in activities %}
+                      {% if activity.category.id === category.id %}
+                        <a href="{{ path('activity_view', {'id': activity.id}) }}" >
+                          <div class="flex items-center gap-1.5 px-2.5 py-1.5">
+                              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-ok"></span>
+                              <span class="min-w-0 flex-1 truncate text-slate-700">{{ activity.name }}</span>
+                              <span class="text-[10px] text-warn">🔥12</span>
+                              <span class="tabular-nums text-[11px] text-ok">20/20&nbsp;раз</span>
+                              <span class="w-6 text-right text-[10px] font-medium text-ok">ok</span>
+                          </div>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>                 
+              {# <a href="{{ path('category_view', {'id': category.id}) }}" class="block w-full rounded-xl border border-line bg-page p-3 text-left hover:border-brand hover:shadow-sm transition-all min-h-[56px]">
                 <div class="flex justify-between items-center">
                   <span class="font-bold text-slate-700 text-lg md:text-xl truncate">{{ category.name }}</span>
                   {% if category.goals > 0 %}
@@ -34,7 +59,7 @@
                     <div class="h-full w-{{ category.goalsCompleted }}/{{ category.goals }} rounded-full bg-brand"></div>
                   </div>
                 {% endif %}
-              </a>
+              </a> #}
             {% endfor %}
         {% else %}
             <div class="md:col-span-2 rounded-xl border border-dashed border-line p-8 text-center text-xs md:text-sm text-muted">

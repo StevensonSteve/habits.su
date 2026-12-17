@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\GoalPeriod;
-use App\Repository\GoalRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: GoalRepository::class)]
+#[ORM\Entity]
 #[ORM\Table(name: 'goals')]
 #[ORM\HasLifecycleCallbacks]
 class Goal

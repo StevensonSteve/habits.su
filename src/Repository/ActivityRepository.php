@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Activity;
+use App\Entity\Category;
+use App\Entity\User;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -19,9 +21,17 @@ class ActivityRepository extends ServiceEntityRepository
         parent::__construct($registry, Activity::class);
     }
 
-    public function getAllActivity(): array
-    {
-        return $this->getEntityManager()->getRepository(Activity::class)->findAll(); 
+    public function getAllUserActivities(User $user): array
+    { 
+        return $this->createQueryBuilder('a')
+            ->addSelect('c')
+            ->innerJoin('a.category', 'c')
+            ->andWhere('c.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('c.id', 'ASC')
+            ->addOrderBy('a.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function getActivityById(int $id): Activity

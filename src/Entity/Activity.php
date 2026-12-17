@@ -44,12 +44,26 @@ class Activity
     #[ORM\OneToMany(targetEntity: Goal::class, mappedBy: 'activity', indexBy: 'period')]
     private Collection $goals;
 
+    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'activities')]
+    private Category $category;
 
     public function __construct()
     {
         $this->goals = new ArrayCollection();
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = clone $this->createdAt;
+    }
+
+    public function getCategory(): ?Category
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?Category $category): self
+    {
+        $this->category = $category;
+
+        return $this;
     }
 
     /**

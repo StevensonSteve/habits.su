@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Entity\User;
 use App\Repository\ActivityRepository;
 use App\Repository\RecordRepository;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -21,7 +22,7 @@ class StrikeCountCommand
     public function __invoke(): int
     {
         $activityCount = $this->recordRepository->getAllRecordSumFromYesterday();
-        $activities = $this->activityRepository->getAllActivity();
+        $activities = $this->activityRepository->getAllUserActivities(new User());
 
         foreach ($activities as $index => $activity) {
             $popularRecords = $this->recordRepository->getPopularRecordsByActivityId($activity['id'], self::FAST_BUTTON_AMOUNT);
