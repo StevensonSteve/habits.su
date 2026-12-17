@@ -28,7 +28,7 @@ final class RecordController extends AbstractController
     ) {}
 
     #[Route('/new/activity/{id}', name: 'record_new')]
-    #[IsGranted(RecordVoter::MANAGE, subject: 'id')]
+    #[IsGranted(ActivityVoter::MANAGE, subject: 'id')]
     public function new(int $id, Request $request): Response
     {
         $amount = (float) $request->request->get('amount', 0);
