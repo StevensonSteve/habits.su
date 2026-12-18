@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\Record\RecordCreatedNotifyDto;
+use App\Entity\User;
 use App\Enum\ActivityUnit;
 use App\Repository\ActivityRepository;
 use App\Repository\RecordRepository;
 use App\Security\ActivityVoter;
 use App\Security\RecordVoter;
+use App\Service\RecordCreatedNotifyService;
 use App\Service\RecordService;
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,6 +28,7 @@ final class RecordController extends AbstractController
         private readonly ActivityRepository $activityRepository,
         private readonly RecordRepository $recordRepository,
         private readonly RecordService $recordService,
+        private readonly RecordCreatedNotifyService $recordCreatedNotifyService,
     ) {}
 
     #[Route('/new/activity/{id}', name: 'record_new')]
@@ -56,11 +60,23 @@ final class RecordController extends AbstractController
         ) {
             $this->recordService->create($amount, $id, $createdAt, $description);
 
+            $unit = ActivityUnit::from($activity->getUnit());
             $this->addFlash(
                 'success',
                 'Создана запись: ' . $activity->getName() . ' · ' . $amount . ' '
-                . ActivityUnit::from($activity->getUnit())->label(),
+                . $unit->label(),
             );
+
+            $user = $this->getUser();
+            $this->recordCreatedNotifyService->notify(new RecordCreatedNotifyDto(
+                userName: $user instanceof User
+                    ? ($user->getName() ?: $user->getUserIdentifier())
+                    : 'Пользователь',
+                activityName: $activity->getName(),
+                amount: $amount,
+                unit: $unit,
+                description: $description,
+            ));
         } else {
             $this->addFlash(
                 'error',
