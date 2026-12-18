@@ -14,9 +14,9 @@ final class TelegramNotifier
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
-        #[Autowire(env: 'TELEGRAM_BOT_TOKEN')]
+        #[Autowire(env: 'default::TELEGRAM_BOT_TOKEN')]
         private readonly string $botToken,
-        #[Autowire(env: 'TELEGRAM_CHAT_ID')]
+        #[Autowire(env: 'default::TELEGRAM_CHAT_ID')]
         private readonly string $chatId,
     ) {}
 

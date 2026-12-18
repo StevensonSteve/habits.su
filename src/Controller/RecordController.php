@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Dto\Record\RecordCreatedNotifyDto;
+use App\Dto\Record\RecordNotifyDto;
 use App\Entity\User;
 use App\Enum\ActivityUnit;
 use App\Repository\ActivityRepository;
@@ -68,7 +68,7 @@ final class RecordController extends AbstractController
             );
 
             $user = $this->getUser();
-            $this->recordCreatedNotifyService->notify(new RecordCreatedNotifyDto(
+            $this->recordCreatedNotifyService->notify(new RecordNotifyDto(
                 userName: $user instanceof User
                     ? ($user->getName() ?: $user->getUserIdentifier())
                     : 'Пользователь',
@@ -100,8 +100,22 @@ final class RecordController extends AbstractController
     public function delete(int $id): Response
     {
         $record = $this->recordRepository->getActivityId($id);
-        $activityId = $record->getActivity()->getId();
+        $activity = $record->getActivity();
+        $activityId = $activity->getId();
+        $unit = ActivityUnit::from($activity->getUnit());
+        $user = $this->getUser();
+
         $this->recordService->delete($id);
+
+        $this->recordCreatedNotifyService->notifyDeleted(new RecordNotifyDto(
+            userName: $user instanceof User
+                ? ($user->getName() ?: $user->getUserIdentifier())
+                : 'Пользователь',
+            activityName: $activity->getName(),
+            amount: (float) $record->getAmount(),
+            unit: $unit,
+            description: (string) $record->getDescription(),
+        ));
 
         return $this->redirectToRoute('activity_view', [
             'id' => $activityId,

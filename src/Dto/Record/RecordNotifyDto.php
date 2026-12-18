@@ -6,7 +6,7 @@ namespace App\Dto\Record;
 
 use App\Enum\ActivityUnit;
 
-final readonly class RecordCreatedNotifyDto
+final readonly class RecordNotifyDto
 {
     public function __construct(
         public string $userName,

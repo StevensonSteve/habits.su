@@ -4,29 +4,70 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Dto\Record\RecordCreatedNotifyDto;
+use App\Dto\Record\RecordNotifyDto;
+use App\Enum\ActivityUnit;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 final class RecordCreatedNotifyService
 {
     public function __construct(
         private readonly TelegramNotifier $telegramNotifier,
+        private readonly LoggerInterface $logger,
     ) {}
 
-    public function notify(RecordCreatedNotifyDto $dto): void
+    public function notify(RecordNotifyDto $dto): void
     {
-        $message = sprintf(
-            '<b>%s</b> · %s · <b>%s</b> %s',
-            htmlspecialchars($dto->userName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            htmlspecialchars($dto->activityName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            htmlspecialchars($dto->unit->format($dto->amount), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            htmlspecialchars($dto->unit->label(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        $this->send(
+            $dto->userName,
+            $dto->activityName,
+            $dto->amount,
+            $dto->unit,
+            $dto->description,
+            deleted: false,
         );
+    }
 
-        $description = trim($dto->description);
-        if ($description !== '') {
-            $message .= "\n\n" . htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    public function notifyDeleted(RecordNotifyDto $dto): void
+    {
+        $this->send(
+            $dto->userName,
+            $dto->activityName,
+            $dto->amount,
+            $dto->unit,
+            $dto->description,
+            deleted: true,
+        );
+    }
+
+    private function send(
+        string $userName,
+        string $activityName,
+        float $amount,
+        ActivityUnit $unit,
+        string $description,
+        bool $deleted,
+    ): void {
+        try {
+            $message = sprintf(
+                '<b>%s</b>%s · %s · <b>%s</b> %s',
+                htmlspecialchars($userName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                $deleted ? ' удалил' : '',
+                htmlspecialchars($activityName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($unit->format($amount), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($unit->label(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+            );
+
+            $description = trim($description);
+            if ($description !== '') {
+                $message .= "\n\n" . htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            }
+
+            $this->telegramNotifier->notify($message);
+        } catch (Throwable $exception) {
+            $this->logger->warning('Record telegram notify failed', [
+                'exception' => $exception,
+            ]);
         }
-
-        $this->telegramNotifier->notify($message);
     }
 }
