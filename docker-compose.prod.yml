@@ -28,6 +28,30 @@ services:
       redis:
         condition: service_healthy
 
+  worker:
+    build:
+      context: ./docker/php-fpm
+      args:
+        USER_ID: ${USER_ID:-1000}
+        USER_NAME: ${USER_NAME:-www-data}
+        GROUP_ID: ${GROUP_ID:-1000}
+        GROUP_NAME: ${GROUP_NAME:-www-data}
+    command: php /var/www/bin/console messenger:consume async --time-limit=3600 --memory-limit=128M
+    environment:
+      TZ: ${TIMEZONE}
+    volumes:
+      - .:/var/www
+      - ../shared:/var/shared:ro
+      - ./docker/php-fpm/php.prod.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+    networks:
+      - symfony-network
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   nginx:
     build: ./docker/nginx
     volumes:

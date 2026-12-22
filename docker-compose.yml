@@ -22,6 +22,24 @@ services:
       redis:
         condition: service_healthy
 
+  worker:
+    build:
+      context: ./docker/php-fpm
+    command: php /var/www/bin/console messenger:consume async --time-limit=3600 --memory-limit=128M
+    environment:
+      TZ: ${TIMEZONE}
+    volumes:
+      - .:/var/www
+      - ./docker/php-fpm/php.ini:/usr/local/etc/php/conf.d/custom.ini
+    networks:
+      - symfony-network
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   nginx:
     build: ./docker/nginx
     ports:

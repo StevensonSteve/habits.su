@@ -11,12 +11,12 @@ use App\Repository\ActivityRepository;
 use App\Repository\RecordRepository;
 use App\Security\ActivityVoter;
 use App\Security\RecordVoter;
-use App\Service\RecordCreatedNotifyService;
 use App\Service\RecordService;
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -28,7 +28,7 @@ final class RecordController extends AbstractController
         private readonly ActivityRepository $activityRepository,
         private readonly RecordRepository $recordRepository,
         private readonly RecordService $recordService,
-        private readonly RecordCreatedNotifyService $recordCreatedNotifyService,
+        private readonly MessageBusInterface $messageBus,
     ) {}
 
     #[Route('/new/activity/{id}', name: 'record_new')]
@@ -68,7 +68,7 @@ final class RecordController extends AbstractController
             );
 
             $user = $this->getUser();
-            $this->recordCreatedNotifyService->notify(new RecordNotifyDto(
+            $this->messageBus->dispatch(new RecordNotifyDto(
                 userName: $user instanceof User
                     ? ($user->getName() ?: $user->getUserIdentifier())
                     : 'Пользователь',
@@ -107,10 +107,13 @@ final class RecordController extends AbstractController
 
         $this->recordService->delete($id);
 
-        $this->recordCreatedNotifyService->notifyDeleted(new RecordNotifyDto(
-            userName: $user instanceof User
-                ? ($user->getName() ?: $user->getUserIdentifier())
-                : 'Пользователь',
+        $user = $this->getUser();
+        $userName = $user instanceof User
+            ? ($user->getName() ?: $user->getUserIdentifier())
+            : 'Пользователь';
+
+        $this->messageBus->dispatch(new RecordNotifyDto(
+            userName: $userName . ' (удалил запись)',
             activityName: $activity->getName(),
             amount: (float) $record->getAmount(),
             unit: $unit,
