@@ -15,7 +15,6 @@ prod-build:
 		--build-arg USER_NAME=$(shell id -un) \
 		--build-arg GROUP_ID=$(shell id -g) \
 		--build-arg GROUP_NAME=$(shell id -gn)
-
 prod-up:
 	docker compose -f docker-compose.prod.yml up -d
 

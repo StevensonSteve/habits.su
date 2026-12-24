@@ -85,7 +85,7 @@
               {% if category.activities is not empty %}
                 <div class="divide-y divide-line bg-card">
                   {% for activity in category.activities %}
-                    <a href="{{ path('activity_view', { id: activity.id }) }}" class="block">
+                    <a href="{{ path('category_view', { id: category.id }) }}#activity-{{ activity.id }}" class="block">
                       {% set status = activity.status.value %}
                       {% if isDay %}
                         <div class="flex items-center gap-2 px-3 py-2.5">

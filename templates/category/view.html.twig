@@ -41,11 +41,12 @@
 
     <div class="space-y-3">
       {% if activities is not empty %}
-          {% for activity in activities %}    
-            <article class="relative rounded-2xl border border-line bg-page p-4 transition-all hover:border-brand hover:shadow-sm">
+          {% for activity in activities %}  
+            <article class="relative scroll-mt-4 rounded-2xl border border-line bg-page p-4 transition-all hover:border-brand hover:shadow-sm"
+              id="activity-{{ activity.id }}">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <a class="font-semibold text-slate-700 focus:outline-none after:absolute after:inset-0" 
+                  <a class="font-semibold text-slate-700 focus:outline-none after:absolute after:inset-0"
                       href="{{ path('activity_view', {'id': activity.id}) }}" 
                       onclick="show('activity');return false;">
                       {{ activity.name }}
