@@ -18,5 +18,9 @@ final readonly class RecordNotifyHandler
     public function __invoke(RecordNotifyDto $dto): void
     {
         $this->notifyService->notify($dto);
+
+        if (!$dto->deleted) {
+            $this->notifyService->notifyCategoryDayComplete($dto);
+        }
     }
 }

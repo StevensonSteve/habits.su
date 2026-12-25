@@ -106,12 +106,12 @@ class RecordRepository extends ServiceEntityRepository
 
     public function getActivityAndAmountSum(int $userId, DateTimeImmutable $dateFrom, DateTimeImmutable $dateTo): array
     {
-        $sql = 'SELECT CAST(r.created_at AS DATE) AS date_group, r.activity_id, SUM(r.amount) AS sum, a.name, a.unit 
+        $sql = 'SELECT CAST(r.created_at AS DATE) AS date_group, r.activity_id, a.category_id, SUM(r.amount) AS sum, a.name, a.unit 
                     FROM records AS r
                     INNER JOIN activities AS a ON a.id = r.activity_id
                     INNER JOIN categories AS c ON c.id = a.category_id
                     WHERE c.user_id = :userId AND r.created_at >= :dateFrom AND r.created_at <= :dateTo
-                    GROUP BY date_group, r.activity_id, a.name, a.unit
+                    GROUP BY date_group, r.activity_id, a.category_id, a.name, a.unit
                     ORDER BY date_group DESC';
 
         return $this->getEntityManager()->getConnection()->executeQuery($sql, [

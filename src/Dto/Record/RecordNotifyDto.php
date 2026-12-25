@@ -14,5 +14,9 @@ final readonly class RecordNotifyDto
         public float $amount,
         public ActivityUnit $unit,
         public string $description,
+        public int $activityId = 0,
+        public string $createdAt = '',
+        public bool $deleted = false,
+        public string $categoryName = '',
     ) {}
 }

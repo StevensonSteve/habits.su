@@ -35,6 +35,8 @@ prod-git-pull:
 
 prod-update: prod-git-pull prod-cache-clear
 
+prod-restart: prod-down prod-up
+
 up:
 	docker compose up -d
 

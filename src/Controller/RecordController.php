@@ -76,6 +76,9 @@ final class RecordController extends AbstractController
                 amount: $amount,
                 unit: $unit,
                 description: $description,
+                activityId: $id,
+                createdAt: $createdAt,
+                categoryName: $activity->getCategory()->getName(),
             ));
         } else {
             $this->addFlash(
@@ -118,6 +121,8 @@ final class RecordController extends AbstractController
             amount: (float) $record->getAmount(),
             unit: $unit,
             description: (string) $record->getDescription(),
+            activityId: $activityId,
+            deleted: true,
         ));
 
         return $this->redirectToRoute('activity_view', [
