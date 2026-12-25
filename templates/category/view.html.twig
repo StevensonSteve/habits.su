@@ -3,8 +3,6 @@
 {% block title %}Трекер активностей{% endblock %}
 
 {% block body %}
-<section class="w-full max-w-md md:max-w-4xl mx-auto mt-0 md:mt-6 h-screen md:h-[90vh] flex flex-col overflow-hidden rounded-b-2xl md:rounded-2xl border-x border-b md:border border-line bg-card shadow-lg shadow-blue-100/80" id="screen-home">
-  
   <div class="flex-shrink-0 border-b border-line px-4 py-3 text-xs font-medium text-brand">
     <div class="flex justify-between items-center">
       <h2 class="text-xl font-semibold text-slate-800">{{ category.name }}</h2>
@@ -21,11 +19,11 @@
 
   <div class="flex items-center justify-end flex-shrink-0 p-5 pb-2 md:p-6 md:pb-2"> 
       <div class="flex items-center gap-3 text-xs md:text-sm shrink-0"> 
-        <a class="text-brand transition-colors hover:text-brand-dark" href="{{ path('activity_new', {'id': category.id}) }}" onclick="show('activity-form');return false;">+ занятие</a>
+        <a class="text-brand transition-colors hover:text-brand-dark" href="{{ path('activity_new', {'id': category.id}) }}">+ занятие</a>
       </div> 
   </div>
     
-  <div class="flex-1 overflow-y-auto px-5 md:px-6 pb-4">
+  <div id="category-activities" class="flex-1 min-h-0 overflow-y-auto px-5 md:px-6 pb-4">
 
     {% if category.goalsCompleted >= category.goals and category.goals > 0 %}
       <div class="mt-1.5 mb-4 rounded-2xl border border-line bg-brand-soft p-5 pb-2 md:p-6 md:pb-2 text-center shadow-sm">
@@ -47,8 +45,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <a class="font-semibold text-slate-700 focus:outline-none after:absolute after:inset-0"
-                      href="{{ path('activity_view', {'id': activity.id}) }}" 
-                      onclick="show('activity');return false;">
+                      href="{{ path('activity_view', {'id': activity.id}) }}">
                       {{ activity.name }}
                   </a>
                   <p class="mt-0.5 text-xs text-muted">сегодня: {{activity.count + 0}} {{ activity.unit == 1 ? 'раз' : (activity.unit == 2 ? 'км' : (activity.unit == 3 ? 'мин' : 'стр')) }}</p>
@@ -113,6 +110,44 @@
     </div>
   </div>
 
-</section>
+<script>
+(function () {
+  var scroller = document.getElementById('category-activities');
+  if (!scroller) {
+    return;
+  }
+
+  function scrollToHash() {
+    var id = location.hash ? location.hash.slice(1) : '';
+    if (!id) {
+      return;
+    }
+
+    var target = document.getElementById(id);
+    if (!target || !scroller.contains(target)) {
+      return;
+    }
+
+    var home = document.getElementById('screen-home');
+    if (home) {
+      home.scrollTop = 0;
+    }
+
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
+    var offset = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 16;
+    scroller.scrollTop = Math.max(0, offset);
+  }
+
+  scrollToHash();
+  window.addEventListener('load', scrollToHash);
+  window.addEventListener('hashchange', scrollToHash);
+  window.addEventListener('pageshow', scrollToHash);
+  window.setTimeout(scrollToHash, 50);
+  window.setTimeout(scrollToHash, 300);
+})();
+</script>
 {% endblock %}
 
