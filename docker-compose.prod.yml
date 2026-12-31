@@ -73,22 +73,6 @@ services:
       php-fpm:
         condition: service_healthy
 
-  caddy:
-    image: caddy:2-alpine
-    environment:
-      PRIMARY_DOMAIN: ${PRIMARY_DOMAIN:?Set PRIMARY_DOMAIN in .env}
-      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
-    volumes:
-      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    networks:
-      - symfony-network
-    restart: unless-stopped
-    depends_on:
-      nginx:
-        condition: service_healthy
-
   postgres:
     build: ./docker/postgres
     environment:
@@ -129,5 +113,3 @@ networks:
 volumes:
   postgres_data:
   redis_data:
-  caddy_data:
-  caddy_config:
