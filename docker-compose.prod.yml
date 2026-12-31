@@ -59,7 +59,10 @@ services:
       - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./docker/nginx/sites/symfony.prod.conf:/etc/nginx/conf.d/symfony.conf:ro
     networks:
-      - symfony-network
+      symfony-network:
+      web-edge:
+        aliases:
+          - habits-nginx
     healthcheck:
       test: ["CMD", "nginx", "-t"]
       interval: 10s
@@ -122,6 +125,9 @@ services:
 
 networks:
   symfony-network:
+  web-edge:
+    external: true
+    name: web-edge
 
 volumes:
   postgres_data:
